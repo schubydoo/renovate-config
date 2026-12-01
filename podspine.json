@@ -42,6 +42,17 @@
       "addLabels": [
         "vendored"
       ]
+    },
+    {
+      "description": "Bump the metrics facade and its Prometheus exporter in one PR. The exporter requires a specific metrics minor version. If only one moves, Cargo links two copies of metrics, the recorder is installed in one copy and the macros write to the other, and the podspine-metrics tests fail (podspine PRs 479 and 480). The rule sets only the group, so auto-merge follows the base policy.",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchPackageNames": [
+        "metrics",
+        "metrics-exporter-prometheus"
+      ],
+      "groupName": "metrics"
     }
   ]
 }
