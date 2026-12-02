@@ -38,7 +38,7 @@
     },
     {
       "customType": "regex",
-      "description": "Track the explicitly pinned Alpine apk packages in the Dockerfile (each `ARG <PKG>_VERSION=` line has a `# renovate:` line above it. Most values are a patch version, and a few also carry the Alpine `-rN` revision) via repology, so every OS-package bump is a Renovate PR instead of silent drift.",
+      "description": "Track the explicitly pinned Alpine apk packages in the Dockerfile via repology, so every OS-package bump is a Renovate PR instead of silent drift. Each `ARG <PKG>_VERSION=` line has a `# renovate:` line above it. Each value is a minimum version (the Dockerfile installs `<pkg>>=${<PKG>_VERSION}`), and most values carry the Alpine `-rN` revision because repology reports it.",
       "managerFilePatterns": [
         "/^Dockerfile$/"
       ],
@@ -269,7 +269,7 @@
       "groupName": "ruff"
     },
     {
-      "description": "Auto-merge the Dockerfile's pinned Alpine apk packages (repology). Most pins match any Alpine -rN revision, but the few that carry -rN still 404 a build when Alpine ships a newer revision, so bumps must flow promptly rather than wait on a manual merge; the docker smoke-test + musl smoke-test in CI gate them, and a failing check blocks the merge. Grouped into one PR to keep the noise down. Scoped to the Dockerfile so a future repology-sourced dep elsewhere doesn't inherit blanket auto-merge.",
+      "description": "Auto-merge the Dockerfile's pinned Alpine apk packages (repology). Each pin is a floor (`>=`), so a newer Alpine build (revision or patch) cannot break the image build. Bumps still flow promptly rather than wait on a manual merge, because a higher floor is what forces a fixed version over the base image's copy (for example zlib). The docker smoke-test + musl smoke-test in CI gate them, and a failing check blocks the merge. Grouped into one PR to keep the noise down. Scoped to the Dockerfile so a future repology-sourced dep elsewhere doesn't inherit blanket auto-merge.",
       "matchDatasources": [
         "repology"
       ],
