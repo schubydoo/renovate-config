@@ -18,6 +18,17 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))? versioning=(?<versioning>\\S+)\\s+ZIG_VERSION: \"(?<currentValue>[^\"]+)\""
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "Track the jactionlint release that the `jactionlint` job in security.yml installs. The `# renovate: datasource=github-releases depName=jdx/jactionlint` comment sits on the line above JACTIONLINT_VERSION. JACTIONLINT_SHA256 is on the next line, and the jdx/jactionlint packageRule below refreshes it in-branch. github-actions never reads these env values.",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/security\\.yml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+[A-Z_]+_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "versioningTemplate": "semver"
     }
   ],
   "packageRules": [
@@ -53,6 +64,31 @@
         "metrics-exporter-prometheus"
       ],
       "groupName": "metrics"
+    },
+    {
+      "description": "Wait 3 days after a jactionlint release before proposing it, so a bad release has time to be yanked. `jdx/jactionlint` (github-releases) is the release-archive pin in security.yml. After the wait, the base auto-merge policy applies.",
+      "matchPackageNames": [
+        "jdx/jactionlint"
+      ],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Refresh the sha256 of a jactionlint bump. Renovate updates JACTIONLINT_VERSION in security.yml but cannot recompute the adjacent JACTIONLINT_SHA256 (the linux amd64 release archive digest). Self-hosted Renovate CE refreshes it in-branch via the postUpgradeTask (scripts/check_binary_dep_pins.py --fix rewrites JACTIONLINT_SHA256 from GitHub's published asset digest), so version and hash land in one commit. The jactionlint job then checks the archive with `sha256sum -c` and `gh attestation verify`, so a stale hash or a tampered archive fails CI. With the refresh, the bump follows the base auto-merge policy. The command must be on RENOVATE_ALLOWED_POST_UPGRADE_COMMANDS. It is the same command that the shared-workflows preset uses, so the allowlist needs no change.",
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "jdx/jactionlint"
+      ],
+      "postUpgradeTasks": {
+        "commands": [
+          "python3 scripts/check_binary_dep_pins.py --fix"
+        ],
+        "fileFilters": [
+          ".github/workflows/security.yml"
+        ],
+        "executionMode": "branch"
+      }
     }
   ]
 }
