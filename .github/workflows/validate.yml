@@ -11,7 +11,7 @@ jobs:
     # The Renovate image ships its own Node, so the runner's Node version does not matter.
     # The image user cannot write the runner workspace, so the job runs as root.
     container:
-      image: ghcr.io/renovatebot/renovate:45.20.7@sha256:890afa9d11dd76392a6c145c58ad953b169710b164d3d925c6b74c36ad8aaeae
+      image: ghcr.io/renovatebot/renovate:45.24.4@sha256:2e6cc711aa5c925582d39508e768cb4f1220c4c757a31c735780a97f801714d0
       options: --user root
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
