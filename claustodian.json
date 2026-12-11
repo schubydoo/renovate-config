@@ -20,7 +20,7 @@
     }
   ],
   "pip-compile": {
-    "description": "Manage the hash-pinned AOT locks (aot/requirements-dev.txt now, aot/requirements.txt later). Renovate reads each lock's `uv pip compile` header, bumps the pin in the matching .in file, and re-runs the header command in aot/, which regenerates every --hash line. The header must use only options this manager accepts: `--generate-hashes`, `--python-version=3.13` (with `=`) and `--output-file=<name>` (not `-o`). `--python-platform` is not supported and makes the manager skip the file.",
+    "description": "Manage the hash-pinned AOT locks (aot/requirements-dev.txt now, aot/requirements.txt later). Renovate reads each lock's `uv pip compile` header, bumps the pin in the matching .in file, and re-runs the header command in aot/, which regenerates every --hash line. The header must use only options this manager accepts: `--generate-hashes`, `--python-version=<X.Y>` (with `=`, the same version as aot/.python-version) and `--output-file=<name>` (not `-o`). `--python-platform` is not supported and makes the manager skip the file.",
     "managerFilePatterns": [
       "/^aot/requirements(-dev)?\\.txt$/"
     ]
@@ -61,7 +61,7 @@
       "semanticCommitScope": "deps"
     },
     {
-      "description": "Track aot/.python-version (pyenv manager), but never auto-merge it. The value feeds actions/setup-python in validate-pr.yml, and the AOT lock headers compile with --python-version=3.13. A bump to 3.14 without a matching header change and lock regeneration runs CI on an interpreter that the locks were not resolved for. Merge it by hand, together with the header change. clauster disables pyenv for the same reason.",
+      "description": "Track aot/.python-version (pyenv manager), but never auto-merge it. The value feeds actions/setup-python in validate-pr.yml, and the AOT lock headers compile with a --python-version that must match it. A bump of .python-version without a matching header change and lock regeneration runs CI on an interpreter that the locks were not resolved for. Merge it by hand, together with the header change. clauster disables pyenv for the same reason.",
       "matchManagers": [
         "pyenv"
       ],
