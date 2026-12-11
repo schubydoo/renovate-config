@@ -19,6 +19,12 @@
       "versioningTemplate": "npm"
     }
   ],
+  "pip-compile": {
+    "description": "Manage the hash-pinned AOT locks (aot/requirements-dev.txt now, aot/requirements.txt later). Renovate reads each lock's `uv pip compile` header, bumps the pin in the matching .in file, and re-runs the header command in aot/, which regenerates every --hash line. The header must use only options this manager accepts: `--generate-hashes`, `--python-version=3.13` (with `=`) and `--output-file=<name>` (not `-o`). `--python-platform` is not supported and makes the manager skip the file.",
+    "managerFilePatterns": [
+      "/^aot/requirements(-dev)?\\.txt$/"
+    ]
+  },
   "packageRules": [
     {
       "description": "Hold TypeScript on the 6.x major (still take 6.x minor/patch). TS 7 is the ground-up native (Go port) compiler; our toolchain isn't ready — typescript-eslint's latest still caps its peer at typescript <6.1.0, so `eslint .` breaks under TS 7. Re-enable (drop this rule) once typescript-eslint publishes a release whose typescript peer range includes 7.x.",
@@ -29,6 +35,40 @@
         "major"
       ],
       "enabled": false
+    },
+    {
+      "description": "The AOT locks are hash-pinned uv pip compile output, installed with pip --require-hashes. pip_requirements must not touch them: it would bump a version without the matching --hash lines and break the install. The pip-compile manager above owns them. Same shape as the docs lock rule in the mkdocs-docs building block.",
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "matchFileNames": [
+        "aot/requirements.txt",
+        "aot/requirements-dev.txt"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "AOT Python lock bumps (pytest, ruff, later capstone, and their transitive deps) land in one PR, like the docs toolchain group in mkdocs-docs. groupName does not change automerge: minor and patch merge under the base policy. Majors get a separate group PR (separateMajorMinor) and wait for review.",
+      "matchManagers": [
+        "pip-compile"
+      ],
+      "matchFileNames": [
+        "aot/requirements.txt",
+        "aot/requirements-dev.txt"
+      ],
+      "groupName": "aot python",
+      "semanticCommitType": "chore",
+      "semanticCommitScope": "deps"
+    },
+    {
+      "description": "Track aot/.python-version (pyenv manager), but never auto-merge it. The value feeds actions/setup-python in validate-pr.yml, and the AOT lock headers compile with --python-version=3.13. A bump to 3.14 without a matching header change and lock regeneration runs CI on an interpreter that the locks were not resolved for. Merge it by hand, together with the header change. clauster disables pyenv for the same reason.",
+      "matchManagers": [
+        "pyenv"
+      ],
+      "matchFileNames": [
+        "aot/.python-version"
+      ],
+      "automerge": false
     }
   ]
 }
