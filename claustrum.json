@@ -10,6 +10,20 @@
     "gomodTidy",
     "gomodUpdateImportPaths"
   ],
+  "gomod": {
+    "packageRules": [
+      {
+        "description": "Repeat the Go <1.27 hold (the last repo-level packageRule) at manager level so that it also binds OSV vulnerability updates. Renovate appends each OSV alert rule after all repo-level packageRules, with allowedVersions set to the fixed version (\">= 1.27.5\"), which replaced the repo-level hold and opened claustrum PR 1456. Manager-level packageRules are concatenated after those alert rules, so this copy is evaluated last. 1.26.x patch and security updates still flow.",
+        "matchManagers": [
+          "gomod"
+        ],
+        "matchDepNames": [
+          "go"
+        ],
+        "allowedVersions": "<1.27"
+      }
+    ]
+  },
   "customManagers": [
     {
       "description": "Track GREMLINS_VERSION in .github/workflows/mutation.yml — gremlins is `go install`-ed at CI runtime, so neither the gomod nor github-actions manager sees it. Renovate cross-references go-gremlins/gremlins's GitHub releases.",
