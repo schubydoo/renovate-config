@@ -20,7 +20,7 @@
     }
   ],
   "pip-compile": {
-    "description": "Manage the hash-pinned AOT locks (aot/requirements-dev.txt now, aot/requirements.txt later). Renovate reads each lock's `uv pip compile` header, bumps the pin in the matching .in file, and re-runs the header command in aot/, which regenerates every --hash line. The header must use only options this manager accepts: `--generate-hashes`, `--python-version=<X.Y>` (with `=`, the same version as aot/.python-version) and `--output-file=<name>` (not `-o`). `--python-platform` is not supported and makes the manager skip the file.",
+    "description": "Manage the hash-pinned AOT locks aot/requirements.txt and aot/requirements-dev.txt. Renovate reads each lock's `uv pip compile` header, bumps the pin in the matching .in file, and re-runs the header command in aot/, which regenerates every --hash line. The header must use only options this manager accepts: `--generate-hashes`, `--python-version=<X.Y>` (with `=`, the same version as aot/.python-version) and `--output-file=<name>` (not `-o`). `--python-platform` is not supported and makes the manager skip the file.",
     "managerFilePatterns": [
       "/^aot/requirements(-dev)?\\.txt$/"
     ]
@@ -48,7 +48,7 @@
       "enabled": false
     },
     {
-      "description": "AOT Python lock bumps (pytest, ruff, later capstone, and their transitive deps) land in one PR, like the docs toolchain group in mkdocs-docs. groupName does not change automerge: minor and patch merge under the base policy. Majors get a separate group PR (separateMajorMinor) and wait for review.",
+      "description": "AOT Python lock bumps (capstone, pytest, ruff) land in one PR, like the docs toolchain group in mkdocs-docs. Transitive deps get no PR of their own: the pip-compile manager extracts them as indirect and disabled, and the weekly lock file maintenance PR refreshes them. groupName does not change automerge: minor and patch merge under the base policy. Majors get a separate group PR (separateMajorMinor) and wait for review.",
       "matchManagers": [
         "pip-compile"
       ],
