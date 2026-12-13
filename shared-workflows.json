@@ -51,6 +51,16 @@
       "automerge": false
     },
     {
+      "description": "Wait 2 more days (minimumReleaseAgeBuffer) after the 3-day npm minimumReleaseAge before proposing a Claude Code bump, so that its lock file gets every platform package. The win32-arm64 platform package publishes about 30 hours after the root package. Renovate runs the lock update with npm --before set to now minus minimumReleaseAge, and the buffer is not part of that cutoff. With the buffer, the update passes only 5 days after the root release, so the cutoff is at least 2 days after that release and npm includes every platform package. Without it, npm silently leaves the late package out of package-lock.json. The npm ci --dry-run step in guard-test.yml stays as the backstop. If the platform lag grows past 2 days, raise the buffer.",
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "@anthropic-ai/claude-code"
+      ],
+      "minimumReleaseAgeBuffer": "2 days"
+    },
+    {
       "description": "Wait 3 days after a jactionlint release before proposing it, so a bad release has time to be yanked. `jdx/jactionlint` (github-releases) is the release-archive pin in lint.yml. After the wait, the base auto-merge policy applies.",
       "matchPackageNames": [
         "jdx/jactionlint"
