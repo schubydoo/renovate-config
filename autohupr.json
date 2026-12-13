@@ -17,7 +17,7 @@
       ],
       "datasourceTemplate": "repology",
       "versioningTemplate": "loose",
-      "packageNameTemplate": "alpine_3_24/{{depName}}"
+      "packageNameTemplate": "alpine_3_25/{{depName}}"
     }
   ],
   "packageRules": [
@@ -49,7 +49,7 @@
       "allowedVersions": "/^[0-9]+\\.[0-9]+(\\.[0-9]+)?$/"
     },
     {
-      "description": "Stay on the Alpine 3.24 series: hold minor/major bumps as reviewable PRs in the queue (was dependencyDashboardApproval; the dependency dashboard is disabled fleet-wide).",
+      "description": "Hold Alpine minor/major bumps as reviewable PRs in the queue (was dependencyDashboardApproval; the dependency dashboard is disabled fleet-wide). When you merge one, also change the apk manager packageNameTemplate (alpine_3_25) to the new series, or the apk lookups read the old series.",
       "matchDatasources": [
         "docker"
       ],
@@ -74,6 +74,15 @@
       "automerge": true,
       "automergeType": "pr",
       "automergeStrategy": "squash"
+    },
+    {
+      "description": "Alpine apk pins written as a bare major, for example ARG NODEJS_VERSION=26 installed with nodejs=~26. Renovate compares only the major, so the pin keeps one number and gets a PR only for a new major. The major PR waits for review. A full X.Y.Z-rN pin does not match this rule.",
+      "matchDatasources": [
+        "repology"
+      ],
+      "matchCurrentValue": "/^\\d+$/",
+      "extractVersion": "^(?<version>\\d+)",
+      "automerge": false
     }
   ]
 }
