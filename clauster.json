@@ -377,6 +377,16 @@
         ],
         "executionMode": "branch"
       }
+    },
+    {
+      "description": "Do not let the homebrew manager touch clauster's own Formula/clauster.rb. The formula installs clauster's four release binaries, and clauster's packaging-bump.yml (scripts/bump_packaging.py) moves all four URLs and checksums, the `version` line, bucket/clauster.json and flake.nix in one PR per release. The homebrew manager reads only the first url/sha256 pair, so after v1.7.1 it moved only the macOS arm64 block, to the source tarball and its checksum, and left `version` and the other three blocks on 1.7.0. That broke the formula on main and made the release bot's packaging PR conflict. flake.nix and bucket/clauster.json need no rule: the nix manager is off by default (and tracks only flake inputs), and Renovate has no Scoop manager.",
+      "matchManagers": [
+        "homebrew"
+      ],
+      "matchFileNames": [
+        "Formula/clauster.rb"
+      ],
+      "enabled": false
     }
   ]
 }
