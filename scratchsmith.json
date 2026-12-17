@@ -3,19 +3,33 @@
   "extends": [
     "local>schubydoo/renovate-config",
     "local>schubydoo/renovate-config:mkdocs-docs",
-    "local>schubydoo/renovate-config:zizmor-uv",
     "local>schubydoo/renovate-config:action-version-pins"
   ],
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Track the pinned actionlint (workflow linter) release in actionlint.yml via github-releases. Renovate bumps ONLY ACTIONLINT_VERSION; the download URL derives from it in the run-script, so version + URL can't drift. The adjacent ACTIONLINT_SHA256 cannot come from Renovate (github-releases exposes the git-tag digest, not the release tarball's checksum), so the postUpgradeTask rule below refreshes it in the same commit. If the task cannot run, the actionlint job's own `sha256sum -c` fails loudly on the mismatch, so a stale hash can never silently ship.",
+      "description": "Track the pinned jactionlint (workflow linter and security auditor) release that the `jactionlint` job in security.yml installs. The `# renovate: datasource=github-releases depName=jdx/jactionlint` comment sits on the line above JACTIONLINT_VERSION. Renovate bumps ONLY JACTIONLINT_VERSION; the download derives from it in the run-script, so version and archive can't drift. The adjacent JACTIONLINT_SHA256 cannot come from Renovate (github-releases exposes the git-tag digest, not the release archive's checksum), so the jdx/jactionlint postUpgradeTask rule below refreshes it in the same commit. If the task cannot run, the job's own `sha256sum -c` and `gh attestation verify` fail loudly, so a stale hash can never silently ship. The next manager moves the documented `jactionlint==` pins with it.",
       "managerFilePatterns": [
-        "/^\\.github/workflows/actionlint\\.yml$/"
+        "/^\\.github/workflows/security\\.yml$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+ACTIONLINT_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+JACTIONLINT_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
       ],
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the jactionlint version in the local-run command `uvx --from jactionlint==<ver> jactionlint ...` in AGENTS.md, CONTRIBUTING.md and .github/jactionlint.yaml. No manager reads these lines, and they must move with JACTIONLINT_VERSION in security.yml. This manager reuses that pin's datasource (github-releases) and depName (jdx/jactionlint), so Renovate puts all four pins in ONE branch and PR, and the postUpgradeTask and the soak apply to the whole branch. A pypi pin under another depName would get its own branch unless a group joined them (clauster.json does that). The value must start with a digit, so a placeholder such as `jactionlint==<JACTIONLINT_VERSION ...>` in an agent file is not matched.",
+      "managerFilePatterns": [
+        "/^AGENTS\\.md$/",
+        "/^CONTRIBUTING\\.md$/",
+        "/^\\.github/jactionlint\\.yaml$/"
+      ],
+      "matchStrings": [
+        "uvx --from jactionlint==(?<currentValue>[0-9][^\\s\"'`]*)"
+      ],
+      "depNameTemplate": "jdx/jactionlint",
+      "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
     },
     {
@@ -79,17 +93,17 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "Refresh the actionlint sha256 in-branch on a version bump: scripts/check_binary_dep_pins.py --fix rewrites ACTIONLINT_SHA256 in actionlint.yml from GitHub's published asset digest (ported from clauster). Auto-merges on green CI under the base policy: actionlint runs only in CI. The command must be on RENOVATE_ALLOWED_POST_UPGRADE_COMMANDS.",
+      "description": "Refresh the jactionlint sha256 in-branch on a version bump: scripts/check_binary_dep_pins.py --fix rewrites JACTIONLINT_SHA256 in security.yml from GitHub's published asset digest (ported from clauster; podspine.json has the same rule). The rule matches every jdx/jactionlint upgrade, the documented `jactionlint==` pins included, so the branch config is the same whichever upgrade sorts first. Renovate itself writes the documented pins, so fileFilters needs only security.yml. Auto-merges on green CI under the base policy: jactionlint runs only in CI. The command must be on RENOVATE_ALLOWED_POST_UPGRADE_COMMANDS.",
       "matchDatasources": ["github-releases"],
-      "matchPackageNames": ["rhysd/actionlint"],
+      "matchPackageNames": ["jdx/jactionlint"],
       "postUpgradeTasks": {
         "commands": ["python3 scripts/check_binary_dep_pins.py --fix"],
-        "fileFilters": [".github/workflows/actionlint.yml"],
+        "fileFilters": [".github/workflows/security.yml"],
         "executionMode": "branch"
       }
     },
     {
-      "description": "Bump the real-tools pins in ci.yml (ruff, uv, duckdb) as one weekly PR. uv releases several times a week, and a daily PR per tool adds churn but no safety for CI fixtures. One broken tool holds the other two until it is fixed, the same trade as the base groups. The postUpgradeTask sits on this group rule, not on a per-tool rule: a group branch takes its config from upgrades[0], so a per-tool task would run only when that tool sorts first (clauster PR 111). scripts/check_binary_dep_pins.py --fix rewrites each *_SHA256 from GitHub's published asset digest; the command is the actionlint one, so the CE allowlist needs no change. Base automerge policy on purpose: the `pack real tools` job is part of `ci required checks passed`, so the PR runs every bumped tool before it can merge. The 7-day soak above applies, and a major (duckdb 3.0) gets its own branch and waits.",
+      "description": "Bump the real-tools pins in ci.yml (ruff, uv, duckdb) as one weekly PR. uv releases several times a week, and a daily PR per tool adds churn but no safety for CI fixtures. One broken tool holds the other two until it is fixed, the same trade as the base groups. The postUpgradeTask sits on this group rule, not on a per-tool rule: a group branch takes its config from upgrades[0], so a per-tool task would run only when that tool sorts first (clauster PR 111). scripts/check_binary_dep_pins.py --fix rewrites each *_SHA256 from GitHub's published asset digest; the command is the jactionlint one, so the CE allowlist needs no change. Base automerge policy on purpose: the `pack real tools` job is part of `ci required checks passed`, so the PR runs every bumped tool before it can merge. The 7-day soak above applies, and a major (duckdb 3.0) gets its own branch and waits.",
       "matchDatasources": ["github-releases"],
       "matchFileNames": [".github/workflows/ci.yml"],
       "matchDepNames": ["astral-sh/ruff", "astral-sh/uv", "duckdb/duckdb"],
