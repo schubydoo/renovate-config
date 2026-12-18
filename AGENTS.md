@@ -48,7 +48,7 @@ without file arguments proves nothing.
   refresh task, a release-only tool, or a drift or release watcher. When you add a manager for
   such a pin, add an explicit `automerge: false` rule for it too.
 - A PR with the **`vendored`** label waits because of an explicit per-repo hold for a real
-  vendored item (vendored assets, hand-pinned binaries, the lodger `virt` pin). CI and approvals
+  vendored item (vendored assets, hand-pinned binaries). CI and approvals
   did not hold it. Look at the label before you investigate checks.
 - **Never edit `default.json` to unblock a single repo.** Add a later rule in that repo's
   `<repo>.json` and scope it with `matchUpdateTypes` so the base hold still applies elsewhere.
