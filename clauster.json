@@ -48,6 +48,21 @@
     },
     {
       "customType": "regex",
+      "description": "Track the Dockerfile's per-arch Alpine apk floors through the apk datasource, which reads each arch's live APKINDEX. Repology shows only the x86_64 versions, and the Alpine 3.25 aarch64 builds often lag, so a repology floor can be higher than any arm64 build. A package that needs per-arch floors has one `ARG` per arch, each with an annotation `# renovate: datasource=apk depName=<pkg> arch=<x86_64|aarch64>` on the line above it. The arch selects the APKINDEX (branch v3.25, components main and community). Each dependency must name exactly one arch, because the apk datasource merges the versions of all its registry URLs. The depName becomes `<pkg>-<arch>` and the packageName stays `<pkg>`, so each arch gets its own branch and PR, and a lagging arm64 build cannot hold back the amd64 bump. The repology manager above does not match these lines, because it needs `versioning=` right after depName. When the Alpine base image moves to a new minor, change v3.25 in registryUrlTemplate too.",
+      "managerFilePatterns": [
+        "/^Dockerfile$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=apk depName=(?<depName>\\S+) arch=(?<arch>\\S+)\\s+ARG \\w+=(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "apk",
+      "versioningTemplate": "apk",
+      "depNameTemplate": "{{{depName}}}-{{{arch}}}",
+      "packageNameTemplate": "{{{depName}}}",
+      "registryUrlTemplate": "https://dl-cdn.alpinelinux.org/alpine?branch=v3.25&components=main,community&arch={{{arch}}}"
+    },
+    {
+      "customType": "regex",
       "description": "Track the Chrome-for-Testing build the e2e leg pins (agent-browser fetches latest by default, which let Chrome 151 destabilize the 2-core leg — see #947). A bump is a Renovate PR that runs the e2e leg. The e2e check is not required, so auto-merge does not wait for it. The nightly e2e run catches a Chrome that breaks the suite.",
       "managerFilePatterns": [
         "/^\\.github/workflows/e2e\\.yml$/"
@@ -277,6 +292,16 @@
         "Dockerfile"
       ],
       "groupName": "alpine apk packages",
+      "automerge": true
+    },
+    {
+      "description": "Auto-merge the Dockerfile's per-arch Alpine apk floors (apk datasource), for the same reasons as the repology floors above: each pin is a floor, and the docker smoke-test, the musl smoke-test and the required arm64 build gate the merge. There is no group on purpose. A group would put the amd64 and arm64 bumps of one package in one PR, and the arm64 build often lags, so each arch keeps its own PR.",
+      "matchDatasources": [
+        "apk"
+      ],
+      "matchFileNames": [
+        "Dockerfile"
+      ],
       "automerge": true
     },
     {
