@@ -18,6 +18,21 @@
       "datasourceTemplate": "repology",
       "versioningTemplate": "loose",
       "packageNameTemplate": "alpine_3_25/{{depName}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Track per-arch Alpine apk floors in Dockerfile.template through the apk datasource, which reads each arch's live APKINDEX. Repology shows only the x86_64 versions, and the Alpine 3.25 aarch64 and armv7 builds often lag, so a repology floor can be higher than any arm build (busybox 1.38.0-r13 on x86_64 but r9 on aarch64 and armv7, 2026-12-18). A package that needs per-arch floors has one `ARG` per arch, each with an annotation `# renovate: datasource=apk depName=<pkg> arch=<x86_64|aarch64|armv7>` on the line above it. The arch uses Alpine's names and selects the APKINDEX (branch v3.25, components main and community). Each dependency must name exactly one arch, because the apk datasource merges the versions of all its registry URLs. The depName becomes `<pkg>-<arch>` and the packageName stays `<pkg>`, so each arch gets its own branch and PR, and a lagging arm build cannot hold back the amd64 bump. The repology manager above does not match these lines, because it needs `alpine-package=`. When the Alpine base image moves to a new minor, change v3.25 in registryUrlTemplate too.",
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile(\\.template)?$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=apk depName=(?<depName>\\S+) arch=(?<arch>\\S+)\\s+ARG \\w+=(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "apk",
+      "versioningTemplate": "apk",
+      "depNameTemplate": "{{{depName}}}-{{{arch}}}",
+      "packageNameTemplate": "{{{depName}}}",
+      "registryUrlTemplate": "https://dl-cdn.alpinelinux.org/alpine?branch=v3.25&components=main,community&arch={{{arch}}}"
     }
   ],
   "packageRules": [
@@ -49,7 +64,7 @@
       "allowedVersions": "/^[0-9]+\\.[0-9]+(\\.[0-9]+)?$/"
     },
     {
-      "description": "Hold Alpine minor/major bumps as reviewable PRs in the queue (was dependencyDashboardApproval; the dependency dashboard is disabled fleet-wide). When you merge one, also change the apk manager packageNameTemplate (alpine_3_25) to the new series, or the apk lookups read the old series.",
+      "description": "Hold Alpine minor/major bumps as reviewable PRs in the queue (was dependencyDashboardApproval; the dependency dashboard is disabled fleet-wide). When you merge one, also change the apk manager packageNameTemplate (alpine_3_25) and the per-arch apk manager registryUrlTemplate (branch=v3.25) to the new series, or the apk lookups read the old series.",
       "matchDatasources": [
         "docker"
       ],
@@ -68,6 +83,18 @@
         "repology"
       ],
       "groupName": "alpine packages",
+      "schedule": [
+        "at any time"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash"
+    },
+    {
+      "description": "Auto-merge the per-arch Alpine apk floors (apk datasource) on the same terms as the repology bumps above: any hour, PR auto-merge, squash, and CI gates the merge. There is no group on purpose. A group would put the amd64, arm64 and armv7 bumps of one package in one PR, and the arm builds often lag, so each arch keeps its own PR.",
+      "matchDatasources": [
+        "apk"
+      ],
       "schedule": [
         "at any time"
       ],
