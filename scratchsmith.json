@@ -114,6 +114,17 @@
         "fileFilters": [".github/workflows/ci.yml"],
         "executionMode": "branch"
       }
+    },
+    {
+      "description": "Move the usage pins together: the usage-lib dev-dependency in Cargo.toml (cargo) and the usage CLI release in the usage-diff job of ci.yml (USAGE_VERSION, github-releases jdx/usage, read by the real-tools manager above but not in its group). usage-lib writes the committed CLI spec and the usage CLI diffs it, so a version skew can report false breaking changes, and a scratchsmith test fails when the two differ. One group puts both in one PR. The postUpgradeTask sits on this group rule (a group branch takes its config from upgrades[0]) and rewrites USAGE_SHA256 with the same command as the jactionlint and real-tools rules, so the CE allowlist needs no change. No automerge: a usage-lib output change can need the committed specs regenerated. The 7-day soak applies to both. If only one of the two has a release, the PR moves only that one, and the equality test fails until the other follows.",
+      "matchDepNames": ["usage-lib", "jdx/usage"],
+      "groupName": "usage",
+      "automerge": false,
+      "postUpgradeTasks": {
+        "commands": ["python3 scripts/check_binary_dep_pins.py --fix"],
+        "fileFilters": [".github/workflows/ci.yml"],
+        "executionMode": "branch"
+      }
     }
   ]
 }
