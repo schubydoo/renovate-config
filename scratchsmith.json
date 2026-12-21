@@ -5,6 +5,17 @@
     "local>schubydoo/renovate-config:mkdocs-docs",
     "local>schubydoo/renovate-config:action-version-pins"
   ],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**",
+    "**/vendor/**",
+    "**/examples/**",
+    "**/__tests__/**",
+    "**/test/**",
+    "**/__fixtures__/**",
+    "**/.mise/locks/**",
+    "**/.config/mise/locks/**"
+  ],
   "customManagers": [
     {
       "customType": "regex",
@@ -46,7 +57,7 @@
     },
     {
       "customType": "regex",
-      "description": "Track container image pins in the Rust test sources, today the Fedora, Debian and registry images in tests/pack.rs. The same registry pin also sits in the REGISTRY_IMAGE step env of action-selftest.yml (scratchsmith PR 449). It has the same depName, so one Renovate branch moves both pins together. The docker manager never reads .rs files, and the github-actions manager never reads env values, so nothing bumped these pins, and the first pin (on quay.io) was garbage-collected two days after it landed and broke main. Follows the base policy: a digest refresh auto-merges on green CI (the pack tests assert rpm behavior against the image), and a new major (Fedora 44 -> 45, registry 2 -> 3) waits for review.",
+      "description": "Track container image pins in the Rust test sources, today the Fedora, Debian and registry images in tests/pack.rs. The same registry pin also sits in the REGISTRY_IMAGE step env of action-selftest.yml (scratchsmith PR 449). It has the same depName, so one Renovate branch moves both pins together. The docker manager never reads .rs files, and the github-actions manager never reads env values, so nothing bumped these pins. The `ignorePaths` list at the top of this file lets this manager read tests/: it is the list from `:ignoreModulesAndTests` (in config:best-practices) without `**/tests/**`, and it replaces that list, so copy later changes to it by hand. The first pin (on quay.io) was garbage-collected two days after it landed and broke main. Follows the base policy: a digest refresh auto-merges on green CI (the pack tests assert rpm behavior against the image), and a new major (Fedora 44 -> 45, registry 2 -> 3) waits for review.",
       "managerFilePatterns": [
         "/(^|/)tests/[^/]+\\.rs$/",
         "/^\\.github/workflows/action-selftest\\.yml$/"
