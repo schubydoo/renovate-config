@@ -29,6 +29,19 @@
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+[A-Z_]+_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
       ],
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the arbitre version in the local-run command `uvx --from arbitre==<ver> arbitre ...` in a comment of .github/arbitre.yaml. No other manager reads this line. It reuses the datasource (github-releases) and depName (jdx/arbitre) of the ARBITRE_VERSION pin in security.yml, so Renovate puts both pins in ONE branch and PR, and the release age and the sha256 refresh below apply to the whole branch. scratchsmith.json has the same manager.",
+      "managerFilePatterns": [
+        "/^\\.github/arbitre\\.yaml$/"
+      ],
+      "matchStrings": [
+        "uvx --from arbitre==(?<currentValue>[0-9][^\\s\"'`]*)"
+      ],
+      "depNameTemplate": "jdx/arbitre",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
     }
   ],
   "packageRules": [
