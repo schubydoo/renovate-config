@@ -21,13 +21,26 @@
     },
     {
       "customType": "regex",
-      "description": "Track the jactionlint release that the `jactionlint` job in security.yml installs. The `# renovate: datasource=github-releases depName=jdx/jactionlint` comment sits on the line above JACTIONLINT_VERSION. JACTIONLINT_SHA256 is on the next line, and the jdx/jactionlint packageRule below refreshes it in-branch. github-actions never reads these env values.",
+      "description": "Track the arbitre (formerly jactionlint) release that the `arbitre` job in security.yml installs. The `# renovate: datasource=github-releases depName=jdx/arbitre` comment sits on the line above ARBITRE_VERSION. ARBITRE_SHA256 is on the next line, and the jdx/arbitre packageRule below refreshes it in-branch. github-actions never reads these env values.",
       "managerFilePatterns": [
         "/^\\.github/workflows/security\\.yml$/"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+[A-Z_]+_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
       ],
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the arbitre version in the local-run command `uvx --from arbitre==<ver> arbitre ...` in a comment of .github/arbitre.yaml. No other manager reads this line. It reuses the datasource (github-releases) and depName (jdx/arbitre) of the ARBITRE_VERSION pin in security.yml, so Renovate puts both pins in ONE branch and PR, and the release age and the sha256 refresh below apply to the whole branch. scratchsmith.json has the same manager.",
+      "managerFilePatterns": [
+        "/^\\.github/arbitre\\.yaml$/"
+      ],
+      "matchStrings": [
+        "uvx --from arbitre==(?<currentValue>[0-9][^\\s\"'`]*)"
+      ],
+      "depNameTemplate": "jdx/arbitre",
+      "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
     }
   ],
@@ -66,19 +79,19 @@
       "groupName": "metrics"
     },
     {
-      "description": "Wait 3 days after a jactionlint release before proposing it, so a bad release has time to be yanked. `jdx/jactionlint` (github-releases) is the release-archive pin in security.yml. After the wait, the base auto-merge policy applies.",
+      "description": "Wait 3 days after an arbitre release before proposing it, so a bad release has time to be yanked. `jdx/arbitre` (github-releases) is the release-archive pin in security.yml. After the wait, the base auto-merge policy applies.",
       "matchPackageNames": [
-        "jdx/jactionlint"
+        "jdx/arbitre"
       ],
       "minimumReleaseAge": "3 days"
     },
     {
-      "description": "Refresh the sha256 of a jactionlint bump. Renovate updates JACTIONLINT_VERSION in security.yml but cannot recompute the adjacent JACTIONLINT_SHA256 (the linux amd64 release archive digest). Self-hosted Renovate CE refreshes it in-branch via the postUpgradeTask (scripts/check_binary_dep_pins.py --fix rewrites JACTIONLINT_SHA256 from GitHub's published asset digest), so version and hash land in one commit. The jactionlint job then checks the archive with `sha256sum -c` and `gh attestation verify`, so a stale hash or a tampered archive fails CI. With the refresh, the bump follows the base auto-merge policy. The command must be on RENOVATE_ALLOWED_POST_UPGRADE_COMMANDS. It is the same command that the shared-workflows preset uses, so the allowlist needs no change.",
+      "description": "Refresh the sha256 of an arbitre bump. Renovate updates ARBITRE_VERSION in security.yml but cannot recompute the adjacent ARBITRE_SHA256 (the linux amd64 release archive digest). Self-hosted Renovate CE refreshes it in-branch via the postUpgradeTask (scripts/check_binary_dep_pins.py --fix rewrites ARBITRE_SHA256 from GitHub's published asset digest), so version and hash land in one commit. The arbitre job then checks the archive with `sha256sum -c` and `gh attestation verify`, so a stale hash or a tampered archive fails CI. With the refresh, the bump follows the base auto-merge policy. The command must be on RENOVATE_ALLOWED_POST_UPGRADE_COMMANDS. It is the same command that the shared-workflows preset uses, so the allowlist needs no change.",
       "matchDatasources": [
         "github-releases"
       ],
       "matchPackageNames": [
-        "jdx/jactionlint"
+        "jdx/arbitre"
       ],
       "postUpgradeTasks": {
         "commands": [
