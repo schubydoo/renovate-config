@@ -116,24 +116,24 @@
     },
     {
       "customType": "regex",
-      "description": "Track the pinned jactionlint (workflow linter and security auditor) release in jactionlint.yml. CI downloads the linux amd64 release archive, checks it against the adjacent JACTIONLINT_SHA256 with `sha256sum -c`, and runs `gh attestation verify --repo jdx/jactionlint`. The `# renovate: datasource=github-releases depName=jdx/jactionlint` annotation names the source. Renovate keeps the bare version style (tag v2.7.0 is written as 2.7.0). The pre-commit hook pins the same version from PyPI (next manager), and the jactionlint packageRule groups both into one PR because clauster's tests/test_jactionlint_workflow.py requires the two pins to be equal.",
+      "description": "Track the pinned arbitre (workflow linter and security auditor, formerly jactionlint) release in arbitre.yml. CI downloads the linux amd64 release archive, checks it against the adjacent ARBITRE_SHA256 with `sha256sum -c`, and runs `gh attestation verify --repo jdx/arbitre`. The `# renovate: datasource=github-releases depName=jdx/arbitre` annotation names the source. Renovate keeps the bare version style (tag v3.1.0 is written as 3.1.0). The pre-commit hook pins the same version from PyPI (next manager), and the arbitre packageRule groups both into one PR because clauster's tests/test_arbitre_workflow.py requires the two pins to be equal.",
       "managerFilePatterns": [
-        "/^\\.github/workflows/jactionlint\\.yml$/"
+        "/^\\.github/workflows/arbitre\\.yml$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+JACTIONLINT_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+ARBITRE_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
       ]
     },
     {
       "customType": "regex",
-      "description": "Track the jactionlint version in the pre-commit hook entry (`uvx --from jactionlint==<ver> jactionlint ...`). The hook is a `language: system` entry, so the pre-commit manager does not see it, and the line has no `# renovate:` annotation. It runs only on developer machines and installs from PyPI by version. It must stay equal to the JACTIONLINT_VERSION pin in jactionlint.yml, and the jactionlint packageRule groups both into one PR.",
+      "description": "Track the arbitre version in the pre-commit hook entry (`uvx --from arbitre==<ver> arbitre ...`). The hook is a `language: system` entry, so the pre-commit manager does not see it, and the line has no `# renovate:` annotation. It runs only on developer machines and installs from PyPI by version. It must stay equal to the ARBITRE_VERSION pin in arbitre.yml, and the arbitre packageRule groups both into one PR.",
       "managerFilePatterns": [
         "/^\\.pre-commit-config\\.yaml$/"
       ],
       "matchStrings": [
-        "uvx --from jactionlint==(?<currentValue>[0-9][^\\s\"']*)"
+        "uvx --from arbitre==(?<currentValue>[0-9][^\\s\"']*)"
       ],
-      "depNameTemplate": "jactionlint",
+      "depNameTemplate": "arbitre",
       "datasourceTemplate": "pypi"
     }
   ],
@@ -383,12 +383,12 @@
       "automerge": true
     },
     {
-      "description": "Bump both jactionlint pins in one PR, and refresh the archive hash in that PR. The pins are the release-archive pin in jactionlint.yml (jdx/jactionlint, github-releases) and the pre-commit hook entry (jactionlint, pypi). clauster's tests/test_jactionlint_workflow.py requires the two pins to be equal, so a PR that moves only one fails CI. Wait 3 days after a release before proposing it, so a bad release has time to be yanked and the PyPI wheels have time to publish. If the PyPI release still lags, the group PR holds only the archive pin and fails that test until the next run adds the PyPI pin. Renovate cannot recompute JACTIONLINT_SHA256 (the linux amd64 release archive digest). The postUpgradeTask (check_binary_dep_pins.py --fix) rewrites it in-branch from GitHub's published asset digest. The task sits on this group rule, not on a jdx/jactionlint-only rule, because a group branch takes postUpgradeTasks from upgrades[0], sorted by depName, and `jactionlint` (pypi) sorts first. The jactionlint job checks the archive with `sha256sum -c` and `gh attestation verify`, so a stale hash or a tampered archive fails CI and blocks the merge. groupName does not change automerge: the base policy applies after the wait. The command must be on RENOVATE_ALLOWED_POST_UPGRADE_COMMANDS.",
+      "description": "Bump both arbitre pins in one PR, and refresh the archive hash in that PR. The pins are the release-archive pin in arbitre.yml (jdx/arbitre, github-releases) and the pre-commit hook entry (arbitre, pypi). clauster's tests/test_arbitre_workflow.py requires the two pins to be equal, so a PR that moves only one fails CI. Wait 3 days after a release before proposing it, so a bad release has time to be yanked and the PyPI wheels have time to publish. If the PyPI release still lags, the group PR holds only the archive pin and fails that test until the next run adds the PyPI pin. Renovate cannot recompute ARBITRE_SHA256 (the linux amd64 release archive digest). The postUpgradeTask (check_binary_dep_pins.py --fix) rewrites it in-branch from GitHub's published asset digest. The task sits on this group rule, not on a jdx/arbitre-only rule, because a group branch takes postUpgradeTasks from upgrades[0], sorted by depName, and `arbitre` (pypi) sorts first. The arbitre job checks the archive with `sha256sum -c` and `gh attestation verify`, so a stale hash or a tampered archive fails CI and blocks the merge. groupName does not change automerge: the base policy applies after the wait. The command must be on RENOVATE_ALLOWED_POST_UPGRADE_COMMANDS.",
       "matchPackageNames": [
-        "jdx/jactionlint",
-        "jactionlint"
+        "jdx/arbitre",
+        "arbitre"
       ],
-      "groupName": "jactionlint",
+      "groupName": "arbitre",
       "minimumReleaseAge": "3 days",
       "labels": [
         "binary-dep"
@@ -398,7 +398,7 @@
           "python3 scripts/check_binary_dep_pins.py --fix"
         ],
         "fileFilters": [
-          ".github/workflows/jactionlint.yml"
+          ".github/workflows/arbitre.yml"
         ],
         "executionMode": "branch"
       }
