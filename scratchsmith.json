@@ -45,9 +45,10 @@
     },
     {
       "customType": "regex",
-      "description": "Track cargo-zigbuild, the cross-linker build tool pinned in taiki-e/install-action's `tool:` input in ci.yml and knope-release.yml. github-actions pins the install-action `uses:` SHA but does not parse the `tool:` value, so the pinned build-tool version was invisible. crates.io datasource. Follows the base auto-merge policy: ci.yml builds with it on the PR.",
+      "description": "Track cargo-zigbuild, the cross-linker build tool pinned in taiki-e/install-action's `tool:` input in ci.yml and in the release-build composite action, which builds the published binaries. Both pins have the same depName, so one Renovate branch moves them together. github-actions pins the install-action `uses:` SHA but does not parse the `tool:` value, so the pinned build-tool version was invisible. crates.io datasource. Follows the base auto-merge policy: ci.yml builds with it on the PR.",
       "managerFilePatterns": [
-        "/^\\.github/workflows/(ci|knope-release)\\.yml$/"
+        "/^\\.github/workflows/ci\\.yml$/",
+        "/^\\.github/actions/release-build/action\\.yml$/"
       ],
       "matchStrings": [
         "tool: cargo-zigbuild@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
