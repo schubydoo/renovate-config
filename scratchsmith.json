@@ -122,8 +122,8 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "No automerge for the weekly Cargo.lock refresh. The soak above matches on package names, and lock file maintenance has none, so it never applied: a refresh merged a crate about one hour after its release (scratchsmith PR 684). A person merges this PR after a look at the crate ages. Waiting does not reliably age it: main requires up-to-date branches, so Renovate rebases the PR when main moves, and each rebase resolves the newest crates again. Do not use minimumReleaseAgePackageManagerSync instead (tested with Renovate 45.41.4 and cargo 1.100.1): cargo then downgrades every locked crate younger than 7 days, so a refresh could undo a fresh security fix. Security updates are separate PRs, and this rule does not match them.",
-      "matchManagers": ["cargo"],
+      "description": "No automerge for the weekly lock file refreshes: Cargo.lock (cargo) and docs/requirements.txt (pip-compile). The soak above matches on package names, and lock file maintenance has none, so it never applied: a refresh merged a crate about one hour after its release (scratchsmith PR 684). The docs packages run in the deploy job of docs.yml, which has a contents: write token. A person merges these PRs after a look at the release ages. Waiting does not reliably age them: main requires up-to-date branches, so Renovate rebases the PR when main moves, and each rebase resolves the newest releases again. Do not use minimumReleaseAgePackageManagerSync for cargo instead (tested with Renovate 45.41.4 and cargo 1.100.1): cargo then downgrades every locked crate younger than 7 days, so a refresh could undo a fresh security fix. Security updates are separate PRs, and this rule does not match them.",
+      "matchManagers": ["cargo", "pip-compile"],
       "matchUpdateTypes": ["lockFileMaintenance"],
       "automerge": false
     },
