@@ -91,7 +91,7 @@
     },
     {
       "customType": "regex",
-      "description": "Track the release tools that a composite action installs by version and sha256, today knope (.github/actions/install-knope/action.yml) and syft (.github/actions/install-syft/action.yml). Reads the `# renovate:` annotation on the line above a NAME_VERSION value, with an optional registryUrl and extractVersion (knope's tags are knope/vX.Y.Z). Renovate bumps ONLY the version. The rule below refreshes the adjacent *_SHA256 in the same commit, and the action's own `sha256sum -c` fails on a stale hash.",
+      "description": "Track the release tools that a composite action installs by version and sha256, today knope (.github/actions/install-knope/action.yml) and syft (.github/actions/install-syft/action.yml), and zig once its pin is in .github/actions/install-zig/action.yml. Reads the `# renovate:` annotation on the line above a NAME_VERSION value, with an optional registryUrl and extractVersion (knope's tags are knope/vX.Y.Z). Renovate bumps ONLY the version. For knope and syft, the rule below refreshes the adjacent *_SHA256 in the same commit. The zig hashes are set by hand (see the zig rule). Each action's own `sha256sum -c` fails on a stale hash.",
       "managerFilePatterns": ["/^\\.github/actions/[^/]+/action\\.yml$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s+[A-Z0-9_]+_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
@@ -182,7 +182,7 @@
       }
     },
     {
-      "description": "Refresh the sha256 of a release tool that a composite action installs, in the same commit as its version bump: scripts/check_binary_dep_pins.py --fix rewrites the *_SHA256 from GitHub's published asset digest. The command is the arbitre one, so the CE allowlist needs no change. No automerge: knope and syft run in the release jobs, so a person reviews each bump (the action-version-pins preset holds knope too). Add another tool's name to matchPackageNames when its pin moves to a composite action, and first decide whether it needs this hold.",
+      "description": "Refresh the sha256 of a release tool that a composite action installs, in the same commit as its version bump: scripts/check_binary_dep_pins.py --fix rewrites the *_SHA256 from GitHub's published asset digest. The command is the arbitre one, so the CE allowlist needs no change. No automerge: knope and syft run in the release jobs, so a person reviews each bump (the action-version-pins preset holds knope too). Add another tool's name to matchPackageNames when its pin moves to a composite action, and first decide whether it needs this hold. zig is not here, because its tarballs are not GitHub release assets.",
       "matchDatasources": ["github-releases"],
       "matchPackageNames": ["knope-dev/knope", "anchore/syft"],
       "automerge": false,
@@ -191,6 +191,11 @@
         "fileFilters": [".github/actions/*/action.yml"],
         "executionMode": "branch"
       }
+    },
+    {
+      "description": "No automerge for zig: it links the release binaries, so another version changes the release bytes. When its pin is in .github/actions/install-zig/action.yml, Renovate bumps only ZIG_VERSION. A person must then set both ZIG_SHA256_* values, with the version in the comment after each, from the x86_64-linux and aarch64-linux `shasum` values in https://ziglang.org/download/index.json. Until then the action's own `sha256sum -c` fails. The rule matches by name only, so it holds with a GitHub or a Codeberg datasource.",
+      "matchPackageNames": ["ziglang/zig"],
+      "automerge": false
     },
     {
       "description": "The binfmt tags are qemu-vX.Y.Z, which the docker versioning cannot order. The pattern also leaves out the buildkit-, desktop- and build-numbered tags of the same repository.",
