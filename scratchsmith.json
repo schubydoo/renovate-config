@@ -88,6 +88,26 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>docker) depName=(?<depName>\\S+)\\s+[A-Z0-9_]+: [^\\s:@]+:(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "Track the release tools that a composite action installs by version and sha256, today knope (.github/actions/install-knope/action.yml) and syft (.github/actions/install-syft/action.yml). Reads the `# renovate:` annotation on the line above a NAME_VERSION value, with an optional registryUrl and extractVersion (knope's tags are knope/vX.Y.Z). Renovate bumps ONLY the version. The rule below refreshes the adjacent *_SHA256 in the same commit, and the action's own `sha256sum -c` fails on a stale hash.",
+      "managerFilePatterns": ["/^\\.github/actions/[^/]+/action\\.yml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s+[A-Z0-9_]+_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the images that the release image jobs of scratchsmith run, pinned by tag and digest: BuildKit and binfmt in the release-image-setup action, and the SBOM scanner (SBOM_SCANNER) in release.yml. The github-actions manager reads neither `with:` nor env values. Reads the `# renovate: datasource=docker depName=...` annotation on the line above a `NAME: image:tag@sha256` or `driver-opts: image=image:tag@sha256` value.",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/release\\.yml$/",
+        "/^\\.github/actions/release-image-setup/action\\.yml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>docker) depName=(?<depName>\\S+)\\s+[A-Za-z_-]+: (?:image=)?[^\\s:@]+:(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ]
     }
   ],
   "packageRules": [
@@ -160,6 +180,30 @@
         "fileFilters": [".github/workflows/ci.yml"],
         "executionMode": "branch"
       }
+    },
+    {
+      "description": "Refresh the sha256 of a release tool that a composite action installs, in the same commit as its version bump: scripts/check_binary_dep_pins.py --fix rewrites the *_SHA256 from GitHub's published asset digest. The command is the arbitre one, so the CE allowlist needs no change. No automerge: knope and syft run in the release jobs, so a person reviews each bump (the action-version-pins preset holds knope too). Add another tool's name to matchPackageNames when its pin moves to a composite action, and first decide whether it needs this hold.",
+      "matchDatasources": ["github-releases"],
+      "matchPackageNames": ["knope-dev/knope", "anchore/syft"],
+      "automerge": false,
+      "postUpgradeTasks": {
+        "commands": ["python3 scripts/check_binary_dep_pins.py --fix"],
+        "fileFilters": [".github/actions/*/action.yml"],
+        "executionMode": "branch"
+      }
+    },
+    {
+      "description": "The binfmt tags are qemu-vX.Y.Z, which the docker versioning cannot order. The pattern also leaves out the buildkit-, desktop- and build-numbered tags of the same repository.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["tonistiigi/binfmt"],
+      "versioning": "regex:^qemu-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "description": "One PR for the images of the release image jobs, and no automerge: no check on a PR runs them, so a person reviews each bump. Keep this rule after every rule that sets automerge.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["moby/buildkit", "tonistiigi/binfmt", "docker/buildkit-syft-scanner"],
+      "groupName": "release-images",
+      "automerge": false
     }
   ]
 }
