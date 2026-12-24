@@ -3,13 +3,12 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Track a tool version passed to a GitHub Action via a `with: version:` input (e.g. knope-dev/action, golangci-lint-action, mlugg/setup-zig). The github-actions manager pins the action's `uses:` SHA. For knope-dev/action and mlugg/setup-zig it does not read the `version:` input, so this manager tracks it. Renovate reads the golangci-lint-action `version:` input itself, so an annotation there only opens a second PR for the same bump. Reads a `# renovate:` annotation on the line directly above `version:`, with an optional per-line extractVersion (knope's release tags are monorepo-prefixed knope/vX.Y.Z). An optional registryUrl after depName names the host of a tool that is not on the default one (zig tags are on Codeberg: `datasource=forgejo-tags depName=ziglang/zig registryUrl=https://codeberg.org`). Scoped to the workflows and the composite actions (.github/actions/<name>/action.yml) that carry these pins. Pins with the same datasource and depName share one branch, so a workflow and a composite action move together. golangci-lint and setup-zig follow the base auto-merge policy. knope is held by the rule below.",
+      "description": "Track the knope version passed to knope-dev/action via its `with: version:` input in the knope workflows. The github-actions manager pins the action's `uses:` SHA but does not read this input. Reads a `# renovate:` annotation on the line directly above `version:`, with an optional per-line extractVersion (knope's release tags are monorepo-prefixed knope/vX.Y.Z). Scoped to knope-prepare.yml and knope-release.yml: to track another action's `version:` input, add its file to managerFilePatterns, or Renovate skips the pin without a warning. knope is held by the rule below.",
       "managerFilePatterns": [
-        "/^\\.github/workflows/(ci|knope-release|knope-prepare)\\.yml$/",
-        "/^\\.github/actions/[^/]+/action\\.yml$/"
+        "/^\\.github/workflows/(knope-release|knope-prepare)\\.yml$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s+version: (?<currentValue>\\S+)"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: extractVersion=(?<extractVersion>\\S+))?\\s+version: (?<currentValue>\\S+)"
       ]
     }
   ],
