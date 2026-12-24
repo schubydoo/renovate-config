@@ -45,19 +45,6 @@
     },
     {
       "customType": "regex",
-      "description": "Track cargo-zigbuild, the cross-linker build tool pinned in taiki-e/install-action's `tool:` input in ci.yml and in the release-build composite action, which builds the published binaries. Both pins have the same depName, so one Renovate branch moves them together. github-actions pins the install-action `uses:` SHA but does not parse the `tool:` value, so the pinned build-tool version was invisible. crates.io datasource. Follows the base auto-merge policy: ci.yml builds with it on the PR.",
-      "managerFilePatterns": [
-        "/^\\.github/workflows/ci\\.yml$/",
-        "/^\\.github/actions/release-build/action\\.yml$/"
-      ],
-      "matchStrings": [
-        "tool: cargo-zigbuild@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
-      ],
-      "depNameTemplate": "cargo-zigbuild",
-      "datasourceTemplate": "crate"
-    },
-    {
-      "customType": "regex",
       "description": "Track container image pins in the Rust test sources, today the Fedora, Debian and registry images in tests/pack.rs. The same registry pin also sits in the REGISTRY_IMAGE step env of action-selftest.yml (scratchsmith PR 449). It has the same depName, so one Renovate branch moves both pins together. The docker manager never reads .rs files, and the github-actions manager never reads env values, so nothing bumped these pins. The `ignorePaths` list at the top of this file lets this manager read tests/: it is the list from `:ignoreModulesAndTests` (in config:best-practices) without `**/tests/**`, and it replaces that list, so copy later changes to it by hand. The first pin (on quay.io) was garbage-collected two days after it landed and broke main. Follows the base policy: a digest refresh auto-merges on green CI (the pack tests assert rpm behavior against the image), and a new major (Fedora 44 -> 45, registry 2 -> 3) waits for review.",
       "managerFilePatterns": [
         "/(^|/)tests/[^/]+\\.rs$/",
@@ -195,6 +182,12 @@
     {
       "description": "No automerge for zig: it links the release binaries, so another version changes the release bytes. When its pin is in .github/actions/install-zig/action.yml, Renovate bumps only ZIG_VERSION. A person must then set both ZIG_SHA256_* values, with the version in the comment after each, from the x86_64-linux and aarch64-linux `shasum` values in https://ziglang.org/download/index.json. Until then the action's own `sha256sum -c` fails. The rule matches by name only, so it holds with a GitHub or a Codeberg datasource.",
       "matchPackageNames": ["ziglang/zig"],
+      "automerge": false
+    },
+    {
+      "description": "No automerge for cargo-zigbuild: it drives the zig link of the release binaries, so a new version can change the release bytes, and no PR check compares them with the last release. The github-actions manager reads the pin itself, from the `tool:` input of taiki-e/install-action in ci.yml and in the release-build action, so no custom manager is needed. Its own group takes it out of the github-actions group: a group auto-merges only when every member does, so a hold inside that group would stop all action updates.",
+      "matchPackageNames": ["cargo-zigbuild"],
+      "groupName": "cargo-zigbuild",
       "automerge": false
     },
     {
