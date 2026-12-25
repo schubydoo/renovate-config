@@ -1,0 +1,91 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>schubydoo/renovate-config"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track the upstream program that each tools/<tool>/scratchsmith.toml packs, when its [fetch] section has `ecosystem = \"github\"`. Reads `source = \"owner/repo@tag\"` and the `sha256` of the release asset, with the keys in that order. The github-release-attachments datasource finds the asset that has the current hash and returns the hash of the same asset in the new release, so version and hash move in one commit. Renovate does not change `asset` and `asset-member`: if a name contains the version, a bump needs a person (the uv names do not). A [fetch] section with another ecosystem is not matched and needs its own manager.",
+      "managerFilePatterns": ["/^tools/[^/]+/scratchsmith\\.toml$/"],
+      "matchStrings": [
+        "\\[fetch\\]\\s+ecosystem = \"github\"\\s+source = \"(?<depName>[^\"@]+)@(?<currentValue>[^\"]+)\"\\n(?:[^\\[\\n]*\\n)*?sha256 = \"(?<currentDigest>[a-f0-9]{64})\""
+      ],
+      "datasourceTemplate": "github-release-attachments",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Track scratchsmith in ci/setup.sh: SCRATCHSMITH_VERSION and the SCRATCHSMITH_SHA256 on the next line, in one commit. The github-release-attachments datasource needs the exact release tag (v2.7.4), but the script holds the bare version, so currentValueTemplate adds the `v` and autoReplaceStringTemplate removes it again. The template writes both lines, so change it together with the script.",
+      "managerFilePatterns": ["/^ci/setup\\.sh$/"],
+      "matchStrings": [
+        "SCRATCHSMITH_VERSION=\"(?<currentValue>[^\"]+)\"\\nSCRATCHSMITH_SHA256=\"(?<currentDigest>[a-f0-9]{64})\""
+      ],
+      "depNameTemplate": "schubydoo/scratchsmith",
+      "datasourceTemplate": "github-release-attachments",
+      "versioningTemplate": "semver",
+      "currentValueTemplate": "v{{{currentValue}}}",
+      "autoReplaceStringTemplate": "SCRATCHSMITH_VERSION=\"{{{replace '^v' '' newValue}}}\"\nSCRATCHSMITH_SHA256=\"{{{newDigest}}}\""
+    },
+    {
+      "customType": "regex",
+      "description": "Track syft in ci/setup.sh: SYFT_VERSION and SYFT_SHA256, in the same way as scratchsmith above.",
+      "managerFilePatterns": ["/^ci/setup\\.sh$/"],
+      "matchStrings": [
+        "SYFT_VERSION=\"(?<currentValue>[^\"]+)\"\\nSYFT_SHA256=\"(?<currentDigest>[a-f0-9]{64})\""
+      ],
+      "depNameTemplate": "anchore/syft",
+      "datasourceTemplate": "github-release-attachments",
+      "versioningTemplate": "semver",
+      "currentValueTemplate": "v{{{currentValue}}}",
+      "autoReplaceStringTemplate": "SYFT_VERSION=\"{{{replace '^v' '' newValue}}}\"\nSYFT_SHA256=\"{{{newDigest}}}\""
+    },
+    {
+      "customType": "regex",
+      "description": "Track arbitre (workflow linter and security auditor) in ci.yml: ARBITRE_VERSION and ARBITRE_SHA256, in the same way as scratchsmith above. No postUpgradeTask is needed, because the datasource supplies the hash.",
+      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": [
+        "ARBITRE_VERSION: \"(?<currentValue>[^\"]+)\"\\n(?<indentation> *)ARBITRE_SHA256: \"(?<currentDigest>[a-f0-9]{64})\""
+      ],
+      "depNameTemplate": "jdx/arbitre",
+      "datasourceTemplate": "github-release-attachments",
+      "versioningTemplate": "semver",
+      "currentValueTemplate": "v{{{currentValue}}}",
+      "autoReplaceStringTemplate": "ARBITRE_VERSION: \"{{{replace '^v' '' newValue}}}\"\n{{{indentation}}}ARBITRE_SHA256: \"{{{newDigest}}}\""
+    },
+    {
+      "customType": "regex",
+      "description": "Track the arbitre version in the local-run command `uvx --from arbitre==<ver>` in .github/arbitre.yaml. It has the same depName as the ci.yml pin, so both move in one branch and PR.",
+      "managerFilePatterns": ["/^\\.github/arbitre\\.yaml$/"],
+      "matchStrings": [
+        "uvx --from arbitre==(?<currentValue>[0-9][^\\s\"'`]*)"
+      ],
+      "depNameTemplate": "jdx/arbitre",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Supply-chain cooldown, the same as in scratchsmith.json: soak every update for 7 days before it may merge. platformAutomerge is off so Renovate does the merge itself: GitHub native auto-merge waits only for required checks, and the soak's `renovate/stability-days` status is not one.",
+      "matchPackageNames": ["*"],
+      "minimumReleaseAge": "7 days",
+      "platformAutomerge": false
+    },
+    {
+      "description": "Digests and pins carry no release date, so the soak can never pass for them. Replacements are exempt too: a person reviews and merges each one. The same rule as in scratchsmith.json.",
+      "matchUpdateTypes": ["digest", "pin", "pinDigest", "replacement"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "No automerge for the packed programs: after a merge, the next nightly run publishes a public, permanently signed image of the new version. A person reviews each bump.",
+      "matchFileNames": ["tools/*/scratchsmith.toml"],
+      "automerge": false
+    },
+    {
+      "description": "No automerge for scratchsmith and syft: they build the published image and its SBOM, so a new version can change what the nightly run signs. scratchsmith.json holds syft for the same reason.",
+      "matchFileNames": ["ci/setup.sh"],
+      "automerge": false
+    }
+  ]
+}
