@@ -78,9 +78,16 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "No automerge for the packed programs: after a merge, the next nightly run publishes a public, permanently signed image of the new version. A person reviews each bump.",
+      "description": "No automerge for the packed programs: after a merge, the next nightly run publishes a public, permanently signed image of the new version. A person reviews each bump, unless the next rule names the program.",
       "matchFileNames": ["tools/*/scratchsmith.toml"],
       "automerge": false
+    },
+    {
+      "description": "Automerge minor and patch updates of uv, 0.x minors included (0.14 -> 0.15), after the 7-day soak and on green CI. Schuby chose this for uv only: another program in tools/ needs its own decision. The test job checks the attestation and the hash of the upstream file and runs the packed image on the PR. A major waits for a person. Keep this rule after the hold above.",
+      "matchFileNames": ["tools/*/scratchsmith.toml"],
+      "matchPackageNames": ["astral-sh/uv"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
     },
     {
       "description": "No automerge for scratchsmith and syft: they build the published image and its SBOM, so a new version can change what the nightly run signs. scratchsmith.json holds syft for the same reason.",
