@@ -86,6 +86,13 @@
       "description": "No automerge for scratchsmith and syft: they build the published image and its SBOM, so a new version can change what the nightly run signs. scratchsmith.json holds syft for the same reason.",
       "matchFileNames": ["ci/setup.sh"],
       "automerge": false
+    },
+    {
+      "description": "No automerge for cosign and for the actions that run only in the publish and check jobs of nightly.yml: no check on a PR runs them, and the publish job has id-token: write and packages: write. Their own group takes them out of the github-actions group: a group auto-merges only when every member does, so a hold inside that group would stop all action updates. Add each new action that only nightly.yml uses. Keep this rule after every rule that sets automerge.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["sigstore/cosign", "sigstore/cosign-installer", "docker/login-action", "actions/download-artifact"],
+      "groupName": "publish-actions",
+      "automerge": false
     }
   ]
 }
