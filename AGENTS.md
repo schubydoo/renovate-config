@@ -54,7 +54,7 @@ without file arguments proves nothing.
   `<repo>.json` and scope it with `matchUpdateTypes` so the base hold still applies elsewhere.
 - A per-repo `groupName` / `postUpgradeTasks` rule does **not** re-enable `automerge`. Set it explicitly.
 - **`postUpgradeTasks` require self-hosting** (commands must be on
-  `RENOVATE_ALLOWED_POST_UPGRADE_COMMANDS`). Never suggest the Mend-hosted app.
+  `RENOVATE_ALLOWED_COMMANDS`). Never suggest the Mend-hosted app.
 - **The bot runs on cron plus inbound GitHub webhooks** (App webhook → self-hosted Cloudflare
   Tunnel). A webhook triggers Renovate on events in the emitting repo only — a
   preset edit merged here does **not** re-evaluate the downstream repos that extend it; those re-run

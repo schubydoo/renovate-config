@@ -9,7 +9,7 @@ instance through a Cloudflare Tunnel. A webhook triggers Renovate only for event
 emitted them, so a preset edit merged here does not re-evaluate the downstream repos that extend it.
 Those repos pick it up on their own events or the next scheduled run, not immediately.
 Self-hosting is what makes `postUpgradeTasks` usable (the commands must be allow-listed via
-`RENOVATE_ALLOWED_POST_UPGRADE_COMMANDS`); the Mend-hosted app cannot run them.
+`RENOVATE_ALLOWED_COMMANDS`); the Mend-hosted app cannot run them.
 
 Every tracked repo carries a one-line `renovate.json` that extends its named preset
 here, so all dependency policy is edited in **one place**:
