@@ -78,7 +78,7 @@
     },
     {
       "customType": "regex",
-      "description": "Track the release tools that a composite action installs by version and sha256, today knope (.github/actions/install-knope/action.yml) and syft (.github/actions/install-syft/action.yml), and zig once its pin is in .github/actions/install-zig/action.yml. Reads the `# renovate:` annotation on the line above a NAME_VERSION value, with an optional registryUrl and extractVersion (knope's tags are knope/vX.Y.Z). Renovate bumps ONLY the version. For knope and syft, the rule below refreshes the adjacent *_SHA256 in the same commit. The zig hashes are set by hand (see the zig rule). Each action's own `sha256sum -c` fails on a stale hash.",
+      "description": "Track the release tools that a composite action installs by version and sha256, today knope (.github/actions/install-knope/action.yml), syft (.github/actions/install-syft/action.yml) and grype (.github/actions/install-grype/action.yml), and zig once its pin is in .github/actions/install-zig/action.yml. Reads the `# renovate:` annotation on the line above a NAME_VERSION value, with an optional registryUrl and extractVersion (knope's tags are knope/vX.Y.Z). Renovate bumps ONLY the version. For knope, syft and grype, the rule below refreshes the adjacent *_SHA256 in the same commit. The zig hashes are set by hand (see the zig rule). Each action's own `sha256sum -c` fails on a stale hash.",
       "managerFilePatterns": ["/^\\.github/actions/[^/]+/action\\.yml$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s+[A-Z0-9_]+_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
@@ -87,9 +87,9 @@
     },
     {
       "customType": "regex",
-      "description": "Track the images that the release image jobs of scratchsmith run, pinned by tag and digest: BuildKit and binfmt in the release-image-setup action, and the SBOM scanner (SBOM_SCANNER) in release.yml. The github-actions manager reads neither `with:` nor env values. Reads the `# renovate: datasource=docker depName=...` annotation on the line above a `NAME: image:tag@sha256` or `driver-opts: image=image:tag@sha256` value.",
+      "description": "Track the images that the release image jobs of scratchsmith run, pinned by tag and digest: BuildKit and binfmt in the release-image-setup action, and the SBOM scanner (SBOM_SCANNER) in release.yml. It also reads the BuildKit and binfmt pins of rust-stable-canary.yml and toolbox-selftest.yml, so all pins of one image move in one PR. The github-actions manager reads neither `with:` nor env values. Reads the `# renovate: datasource=docker depName=...` annotation on the line above a `NAME: image:tag@sha256` or `driver-opts: image=image:tag@sha256` value.",
       "managerFilePatterns": [
-        "/^\\.github/workflows/release\\.yml$/",
+        "/^\\.github/workflows/(release|rust-stable-canary|toolbox-selftest)\\.yml$/",
         "/^\\.github/actions/release-image-setup/action\\.yml$/"
       ],
       "matchStrings": [
@@ -127,6 +127,14 @@
       "matchManagers": ["github-actions"],
       "matchDepNames": ["schubydoo/shared-workflows"],
       "minimumReleaseAge": null
+    },
+    {
+      "description": "No automerge for digest updates of GitHub Actions. Each action is pinned by SHA with its version in the comment, so a new digest for the same version means that the tag moved, and a person must look. Their own group takes them out of the github-actions group: a group auto-merges only when every member does, so a held digest inside it would stop the minor and patch updates. matchDepTypes `action` leaves out container images and the reusable workflow of schubydoo/shared-workflows.",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
+      "matchUpdateTypes": ["digest"],
+      "groupName": "github-actions digests",
+      "automerge": false
     },
     {
       "description": "No automerge for the weekly lock file refreshes: Cargo.lock (cargo) and docs/requirements.txt (pip-compile). The soak above matches on package names, and lock file maintenance has none, so it never applied: a refresh merged a crate about one hour after its release (scratchsmith PR 684). The docs packages run in the deploy job of docs.yml, which has a contents: write token. A person merges these PRs after a look at the release ages. Waiting does not reliably age them: main requires up-to-date branches, so Renovate rebases the PR when main moves, and each rebase resolves the newest releases again. Do not use minimumReleaseAgePackageManagerSync for cargo instead (tested with Renovate 45.41.4 and cargo 1.100.1): cargo then downgrades every locked crate younger than 7 days, so a refresh could undo a fresh security fix. Security updates are separate PRs, and this rule does not match them.",
@@ -169,9 +177,9 @@
       }
     },
     {
-      "description": "Refresh the sha256 of a release tool that a composite action installs, in the same commit as its version bump: scripts/check_binary_dep_pins.py --fix rewrites the *_SHA256 from GitHub's published asset digest. The command is the arbitre one, so the CE allowlist needs no change. No automerge: knope and syft run in the release jobs, so a person reviews each bump (the action-version-pins preset holds knope too). Add another tool's name to matchPackageNames when its pin moves to a composite action, and first decide whether it needs this hold. zig is not here, because its tarballs are not GitHub release assets.",
+      "description": "Refresh the sha256 of a release tool that a composite action installs, in the same commit as its version bump: scripts/check_binary_dep_pins.py --fix rewrites the *_SHA256 from GitHub's published asset digest. The command is the arbitre one, so the CE allowlist needs no change. No automerge: a person reviews each bump of knope, syft and grype (the action-version-pins preset holds knope too). Add another tool's name to matchPackageNames when its pin moves to a composite action, and first decide whether it needs this hold. zig is not here, because its tarballs are not GitHub release assets.",
       "matchDatasources": ["github-releases"],
-      "matchPackageNames": ["knope-dev/knope", "anchore/syft"],
+      "matchPackageNames": ["knope-dev/knope", "anchore/syft", "anchore/grype"],
       "automerge": false,
       "postUpgradeTasks": {
         "commands": ["python3 scripts/check_binary_dep_pins.py --fix"],
