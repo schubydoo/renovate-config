@@ -129,14 +129,6 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "No automerge for digest updates of GitHub Actions. Each action is pinned by SHA with its version in the comment, so a new digest for the same version means that the tag moved, and a person must look. Their own group takes them out of the github-actions group: a group auto-merges only when every member does, so a held digest inside it would stop the minor and patch updates. matchDepTypes `action` leaves out container images and the reusable workflow of schubydoo/shared-workflows.",
-      "matchManagers": ["github-actions"],
-      "matchDepTypes": ["action"],
-      "matchUpdateTypes": ["digest"],
-      "groupName": "github-actions digests",
-      "automerge": false
-    },
-    {
       "description": "No automerge for the weekly lock file refreshes: Cargo.lock (cargo) and docs/requirements.txt (pip-compile). The soak above matches on package names, and lock file maintenance has none, so it never applied: a refresh merged a crate about one hour after its release (scratchsmith PR 684). The docs packages run in the deploy job of docs.yml, which has a contents: write token. A person merges these PRs after a look at the release ages. Waiting does not reliably age them: main requires up-to-date branches, so Renovate rebases the PR when main moves, and each rebase resolves the newest releases again. Do not use minimumReleaseAgePackageManagerSync for cargo instead (tested with Renovate 45.41.4 and cargo 1.100.1): cargo then downgrades every locked crate younger than 7 days, so a refresh could undo a fresh security fix. Security updates are separate PRs, and this rule does not match them.",
       "matchManagers": ["cargo", "pip-compile"],
       "matchUpdateTypes": ["lockFileMaintenance"],
