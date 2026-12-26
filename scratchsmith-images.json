@@ -78,6 +78,11 @@
       "minimumReleaseAge": null
     },
     {
+      "description": "Exempt scratchsmith from the soak: the soak protects against bad releases of other people, and scratchsmith's own releases are tested and verified before and after they are published. The hold for ci/setup.sh below still applies, so a person merges each bump. Keep this rule after the soak rule.",
+      "matchPackageNames": ["schubydoo/scratchsmith"],
+      "minimumReleaseAge": null
+    },
+    {
       "description": "No automerge for the packed programs: after a merge, the next nightly run publishes a public, permanently signed image of the new version. A person reviews each bump, unless the next rule names the program.",
       "matchFileNames": ["tools/*/scratchsmith.toml"],
       "automerge": false
