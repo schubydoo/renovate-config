@@ -35,9 +35,11 @@ This repo's own `renovate.json` extends the base preset directly.
   and `mergeConfidence:all-badges`.
 - Timezone `America/Los_Angeles`; branches refreshed daily (`before 6am`).
 - **Auto-merges** patches, digest re-pins, and minor updates, `0.x` minors included.
-- **Holds for review** all majors (they sit in the PR queue). The one exception is the
-  `schubydoo/shared-workflows` pin, which auto-merges at every update type.
-- GitHub Actions collapse into a single auto-merged `github-actions` PR. The claude-review.yml
+- **Holds for review** all majors (they sit in the PR queue), and digest updates of GitHub
+  Actions, because a new digest for a pinned version means that the tag moved. The one
+  exception is the `schubydoo/shared-workflows` pin, which auto-merges at every update type.
+- Minor and patch updates of GitHub Actions collapse into a single auto-merged
+  `github-actions` PR; the held digests have their own PR. The claude-review.yml
   pin to `schubydoo/shared-workflows` has its own PR, and that PR can merge at any hour.
 - Custom/regex-manager bumps follow the same rules. Real vendored items (vendored assets,
   hand-pinned binaries) carry an explicit per-repo hold and the `vendored` label.
