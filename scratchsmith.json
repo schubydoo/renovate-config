@@ -202,6 +202,20 @@
       "matchPackageNames": ["moby/buildkit", "tonistiigi/binfmt", "docker/buildkit-syft-scanner"],
       "groupName": "release-images",
       "automerge": false
+    },
+    {
+      "description": "No automerge for the images that Dockerfile and Dockerfile.toolbox use: the Dockerfile frontend (docker/dockerfile) and the wolfi-base image of the toolbox. They run in the jobs that build and sign the release images, so a person reviews each new build and version. Their own group keeps them out of the base docker group, which auto-merges only when every member does. The fuzzing image of .clusterfuzzlite/Dockerfile is not here: no release job uses it. Keep this rule after every rule that sets automerge.",
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": ["docker/dockerfile", "cgr.dev/chainguard/wolfi-base"],
+      "groupName": "dockerfile-images",
+      "automerge": false
+    },
+    {
+      "description": "Offer version updates of cargo-semver-checks-action. Its tags have two parts (v2.9, v2.10), and helpers:pinGitHubActionDigestsToSemver in the base accepts only three, so Renovate never offered v2.10. The patch part is optional here, and the moving tag v2 stays excluded.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["obi1kenobi/cargo-semver-checks-action"],
+      "extractVersion": "^(?<version>v\\d+\\.\\d+(?:\\.\\d+)?)$",
+      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?$"
     }
   ]
 }
