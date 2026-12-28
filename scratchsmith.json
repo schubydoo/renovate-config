@@ -16,6 +16,11 @@
     "**/.mise/locks/**",
     "**/.config/mise/locks/**"
   ],
+  "cargo": {
+    "description": "Pass a minimum release age of 7 days to cargo (1.100 or later) when Renovate updates Cargo.lock. The soak in packageRules cannot do this: Renovate reads this age only from the repository or manager config.",
+    "minimumReleaseAgePackageManagerSync": true,
+    "minimumReleaseAgePackageManager": "7 days"
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -129,7 +134,7 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "No automerge for the weekly lock file refreshes: Cargo.lock (cargo) and docs/requirements.txt (pip-compile). The soak above matches on package names, and lock file maintenance has none, so it never applied: a refresh merged a crate about one hour after its release (scratchsmith PR 684). The docs packages run in the deploy job of docs.yml, which has a contents: write token. A person merges these PRs after a look at the release ages. Waiting does not reliably age them: main requires up-to-date branches, so Renovate rebases the PR when main moves, and each rebase resolves the newest releases again. Do not use minimumReleaseAgePackageManagerSync for cargo instead (tested with Renovate 45.41.4 and cargo 1.100.1): cargo then downgrades every locked crate younger than 7 days, so a refresh could undo a fresh security fix. Security updates are separate PRs, and this rule does not match them.",
+      "description": "No automerge for the weekly lock file refreshes: Cargo.lock (cargo) and docs/requirements.txt (pip-compile). The soak above matches on package names, and lock file maintenance has none, so it never applies to them: a refresh merged a crate about one hour after its release (scratchsmith PR 684). For Cargo.lock, the `cargo` block near the top of this file makes cargo take no release younger than 7 days. A refresh therefore also downgrades each locked crate that is younger, and that can undo a fresh security fix, so a person checks the downgrades before the merge. cargo audit on the PR catches only a fix that has a RustSec advisory. If Cargo.toml itself requires a release younger than 7 days, cargo stops with an error, and the refresh works again when that release is old enough. For docs/requirements.txt, Renovate passes no age to uv, so look at the release ages: these packages run in the deploy job of docs.yml, which has a contents: write token. Security updates are separate PRs: this rule does not match them, and Renovate passes no age to cargo for them.",
       "matchManagers": ["cargo", "pip-compile"],
       "matchUpdateTypes": ["lockFileMaintenance"],
       "automerge": false
